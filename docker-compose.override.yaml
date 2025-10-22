@@ -1,0 +1,20 @@
+services:
+  # --- BACKEND SERVICES (Development Overrides) ---
+  backend:
+    command: uvicorn main:app --host 0.0.0.0 --port 8000 --reload --reload-dir /app
+    volumes:
+      - ./backend:/app
+
+  repo-analyzer-agent:
+    # --- THIS IS THE KEY CHANGE ---
+    # Update the command to run our new analyzer agent script
+    command: python run_analyzer_agent.py
+    volumes:
+      - ./backend:/app
+
+  # --- FRONTEND SERVICE (Development Overrides) ---
+  frontend:
+    command: npx ng serve --host 0.0.0.0 --poll 1000 --disable-host-check
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules

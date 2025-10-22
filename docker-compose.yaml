@@ -1,0 +1,88 @@
+services:
+  # --- DATABASE & STORAGE ---
+  postgres:
+    image: postgres:16-alpine
+    env_file:
+      - .env
+    ports:
+      - "5432:5432"
+    volumes:
+      # Mount the init script into the container's initialization directory
+      - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql
+      # Keep the named volume for persistent data
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  minio:
+    image: minio/minio:latest
+    env_file:
+      - .env
+    ports:
+      - "9000:9000"  # API Port
+      - "9001:9001"  # Console UI Port
+    volumes:
+      - minio_data:/data
+    command: server /data --console-address ":9001"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # --- BACKEND SERVICES ---
+  backend:
+    build:
+      context: ./backend
+    env_file: .env
+    ports:
+      - "8000:8000"
+    # volumes: # Defined in override
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+    # command: # Defined in override
+
+  repo-analyzer-agent:
+    build:
+      context: ./backend # Reuses the same backend image
+    env_file: .env
+    # volumes: # Defined in override
+    depends_on:
+      redis:
+        condition: service_healthy
+      backend:
+        condition: service_started
+    # command: # Defined in override
+
+  # --- FRONTEND SERVICE ---
+  frontend:
+    build:
+      context: ./frontend
+    ports:
+      - "4200:4200"
+    # volumes: # Defined in override
+    # command: # Defined in override
+
+# Define named volumes for persistent data storage
+volumes:
+  postgres_data:
+  minio_data:
+

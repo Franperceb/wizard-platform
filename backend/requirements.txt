@@ -1,0 +1,23 @@
+fastapi
+uvicorn[standard]
+# Database (PostgreSQL driver, ORM, Alembic for migrations)
+psycopg2-binary
+sqlalchemy
+alembic
+# Encryption
+cryptography
+# Redis client (as task queue)
+redis
+# S3/MinIO client
+boto3
+# Configuration loading
+python-dotenv
+pydantic-settings # For cleaner config loading
+
+# LLM Client (already added)
+google-generativeai
+
+# Docker SDK (already added, used by tools)
+docker
+PyYAML
+

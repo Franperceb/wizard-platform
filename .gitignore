@@ -1,0 +1,28 @@
+# Environment variables
+.env*
+
+# Python cache and byte code
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Python virtual environment
+venv/
+.venv/
+ENV/
+env/
+# If using pipenv or poetry
+Pipfile.lock
+poetry.lock
+
+# Node.js dependencies
+node_modules/
+
+# Build outputs
+dist/
+build/
+
+# IDE and editor config
+.vscode/
+.idea/
+*.swp
